@@ -1,1 +1,7 @@
+spring:
+  jpa:
+    show-sql: true
 
+logging:
+  level:
+    com.sai_acintyo: DEBUG
