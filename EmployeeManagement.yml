@@ -2,6 +2,20 @@ server:
   port: 8081
 
 spring:
+  cloud:
+    openfeign:
+
+      # Enable Circuit Breaker support for Feign
+      circuitbreaker:
+        enabled: true
+
+      # Configure Department Feign client timeouts
+      client:
+        config:
+          DEPARTMENTMANAGEMENT:
+            connectTimeout: 2000
+            readTimeout: 3000
+    
   datasource:
     url: jdbc:mysql://localhost:3306/springdb7_30
     username: root
@@ -21,3 +35,45 @@ eureka:
       defaultZone: http://localhost:8761/eureka/
     register-with-eureka: true
     fetch-registry: true
+
+resilience4j:
+  circuitbreaker:
+    configs:
+      default:
+
+        # Health indicator support
+        registerHealthIndicator: true
+
+        # Use the latest 5 calls
+        slidingWindowType: COUNT_BASED
+        slidingWindowSize: 5
+
+        # Wait for 5 calls before calculating failure rate
+        minimumNumberOfCalls: 5
+
+        # Open circuit if 50% or more calls fail
+        failureRateThreshold: 50
+
+        # Keep circuit open for 15 seconds
+        waitDurationInOpenState: 15s
+
+        # Allow 3 calls when half-open
+        permittedNumberOfCallsInHalfOpenState: 3
+
+        # Automatically move from OPEN to HALF_OPEN
+        automaticTransitionFromOpenToHalfOpenEnabled: true
+
+        # Do not count ordinary 404 and 400 responses
+        # as service availability failures
+        ignoreExceptions:
+          - feign.FeignException$NotFound
+          - feign.FeignException$BadRequest
+
+management:
+  health:
+    circuitbreakers:
+      enabled: true
+
+  endpoint:
+    health:
+      show-details: always
